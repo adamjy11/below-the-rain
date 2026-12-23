@@ -10,8 +10,10 @@ async function visit(viewport,disabled=false){
  page.on('pageerror',e=>failed.push(String(e)))
  page.on('console',m=>{if(['error','warning'].includes(m.type())&&!disabled)failed.push(m.text().slice(0,250))})
  page.on('response',r=>{if(r.status()>=400)failed.push(r.url())})
+ const start=performance.now()
  await page.goto(url,{waitUntil:'load'})
  await page.waitForSelector(disabled?'body.failed':'body.ready')
+ if(!disabled)console.log(viewport.width,'入口至就绪 ms',Math.round(performance.now()-start))
  return page
 }
 try {
