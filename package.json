@@ -1,0 +1,1 @@
+{"name":"below-the-rain","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build --base=./","publish:pages":"sh scripts/publish.sh"},"dependencies":{"three":"^0.187.0"},"devDependencies":{"playwright-core":"^1.66.1","vite":"^8.4.5"}}

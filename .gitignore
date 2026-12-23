@@ -1,0 +1,14 @@
+node_modules/
+dist/
+_qa/
+screenshots/
+verification/
+qa/
+amg-qa/
+work-v*/
+*.blend1
+*.blend2
+__pycache__/
+.DS_Store
+*.log
+.env*

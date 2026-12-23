@@ -1,0 +1,43 @@
+:root{--g:clamp(22px,4.1vw,88px);--blue:#9df5ff;--mono:'SFMono-Regular','Menlo',monospace}
+*{box-sizing:border-box}html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{margin:0;height:1000svh;background:#050c14;color:#effaff;font:13px "PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+canvas,.cover,#loading{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.cover{background:linear-gradient(#030a1499,transparent 19%,transparent 74%,#010612d9),radial-gradient(ellipse at center,transparent 50%,#0208164a)}
+#loading{display:flex;gap:20px;flex-direction:column;align-items:center;justify-content:center;z-index:5;background:#040c16;letter-spacing:5px;transition:opacity .65s}
+#loading img{animation:pulse 1.4s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.32;transform:translate(-3px,6px)}}
+.ready #loading,.failed #loading{opacity:0;visibility:hidden}
+header,footer{position:fixed;left:var(--g);right:var(--g);display:flex;align-items:center;justify-content:space-between}
+header{top:calc(4.6svh - 6px)}.brand,.tools,.meter,#go,.kicker{display:flex;align-items:center}
+.brand{font:600 12px var(--mono);letter-spacing:2.9px;gap:15px}.brand img{width:32px}.brand i{height:12px;width:1px;background:#fff8;transform:rotate(24deg)}
+.tools{gap:6px;margin-right:-10px}button{font:inherit;color:inherit;padding:0;cursor:pointer;background:none;border:none;min-width:42px;min-height:42px;touch-action:manipulation}
+button:hover,button:focus-visible{color:var(--blue)}
+svg{stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;vertical-align:middle}.tools svg{width:21px}
+main{position:fixed;top:50%;transform:translateY(-50%);left:var(--g);text-shadow:0 2px 25px #020914;pointer-events:none}
+.kicker{font:11px var(--mono);color:var(--blue);gap:13px;letter-spacing:2px}.kicker b{width:26px;height:1px;background:currentColor}
+h1{font-size:clamp(53px,6.45vw,140px);font-weight:240;letter-spacing:.105em;line-height:1.25;margin:.25em 0 .19em -.045em}
+.en{font:400 clamp(11px,1.16vw,28px) Arial;letter-spacing:.57em;margin-left:.24em}
+nav{position:fixed;top:50%;right:calc(var(--g) - 21px);transform:translateY(-50%);display:grid}
+nav button{height:clamp(36px,6vh,56px);position:relative;text-align:center;min-height:34px}
+nav button:before{content:'';display:inline-block;border-radius:50%;width:5px;height:5px;background:#e0faffaa;transition:all .3s}
+nav button[aria-current=true]:before{background:var(--blue);box-shadow:0 0 13px 2px #8fe8ff77}
+nav button[aria-current=true]:after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;border-radius:50%;border:1px solid #c7faff88;transform:translate(-50%,-45%)}
+nav span{position:absolute;right:40px;white-space:nowrap;top:50%;transform:translateY(-50%);opacity:0;letter-spacing:2px;text-shadow:0 0 8px #000;pointer-events:none}
+nav button:hover span,nav button:focus-visible span{opacity:1}
+footer{bottom:5svh;height:44px}section{letter-spacing:2px}strong{font-weight:450;font-size:14px}
+#num,.meter,small{font:12px var(--mono);color:var(--blue)}.slash{color:#859baa;margin:0 7px}
+small{display:block;margin-top:9px;letter-spacing:2px;color:#c3d3db;font-size:10px}
+#go{position:absolute;left:50%;transform:translateX(-50%);gap:12px;letter-spacing:3px;font-size:11px}
+#go svg path{animation:pulse 1.1s infinite alternate}
+.meter{gap:5px;letter-spacing:1px}.meter>div{margin-left:12px;width:9.4vw;height:2px;background:#ffffff3d}
+.meter i{display:block;height:100%;background:var(--blue);width:var(--progress)}
+.hide :is(.cover,.brand,nav,footer,main,#full){display:none}.hide #hide{opacity:0}.hide #hide:hover,.hide #hide:focus-visible{opacity:1}
+#fallback{display:none}.failed{height:100vh;background:url(/preview.jpg) center/cover fixed}.failed :is(canvas,footer,nav,.tools){display:none}.failed #fallback{display:block;position:fixed;bottom:5%;left:var(--g);font-size:12px}
+@media(max-width:680px){
+ .brand{font-size:10px;gap:9px;letter-spacing:2px}.brand img{width:26px}.tools{gap:0}
+ main{top:61%}h1{font-size:12vw}.kicker{font-size:9px}.en{font-size:10px}
+ .meter>div{display:none}#go{left:59%;font-size:10px;gap:7px;letter-spacing:1px}
+ nav{right:0}strong{font-size:12px}small{font-size:9px}.slash{margin:0 2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(hover:none){.hide #hide{opacity:.38}}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050c14">
+<title>雨线之下 — BELOW THE RAIN</title>
+<link rel="icon" href="./rain.svg">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<canvas aria-label="一座雨夜的立体城市，滚动穿过玻璃幕墙和高架抵达天台"></canvas>
+<div class="cover"></div>
+<div id="loading"><img width="44" src="./rain.svg" alt=""><span>正在进入夜城</span></div>
+<header>
+<div class="brand"><img src="./rain.svg" alt=""> NIGHT FLIGHT <i></i> 01</div>
+<div class="tools">
+<button id="hide" title="隐藏界面 (H)" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+<button id="full" title="全屏 (F)" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/></svg></button>
+</div>
+</header>
+<main><div class="kicker"><b></b> 港湾区 &nbsp; / &nbsp; 02:17 AM</div><h1>雨线之下</h1><div class="en">BELOW THE RAIN</div></main>
+<nav aria-label="场景导航"></nav>
+<footer>
+<section><span id="num">01</span><span class="slash"> / </span><strong id="chapter">云端苏醒</strong><small id="alt"></small></section>
+<button id="go"><svg viewBox="0 0 18 26" width="16" height="23"><rect x="2" y="1" width="14" height="23" rx="7"/><path d="M9 6v5"/></svg><span>向下滚动</span></button>
+<div class="meter"><span id="percent">000</span> % <div><i></i></div></div>
+</footer>
+<div id="fallback">静态预览 · 在支持 WebGPU 的浏览器中开启实时漫游</div>
+<script type="module" src="./src/ui.js"></script><script type="module" src="./src/main.js"></script>
+</body>
+</html>
