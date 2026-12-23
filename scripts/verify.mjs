@@ -2,7 +2,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const url=process.argv[2]||'http://localhost:5173/'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:!process.env.HEADED})
 const failed=[]
 async function visit(viewport,disabled=false){
  const page=await browser.newPage({viewport,hasTouch:viewport.width<500})
@@ -10,7 +10,7 @@ async function visit(viewport,disabled=false){
  page.on('pageerror',e=>failed.push(String(e)))
  page.on('console',m=>{if(['error','warning'].includes(m.type())&&!disabled)failed.push(m.text().slice(0,250))})
  page.on('response',r=>{if(r.status()>=400)failed.push(r.url())})
- await page.goto(url+"#start",{waitUntil:'load'})
+ await page.goto(url,{waitUntil:'load'})
  await page.waitForSelector(disabled?'body.failed':'body.ready')
  return page
 }
@@ -22,11 +22,45 @@ try {
   return ctx instanceof GPUCanvasContext && !!ctx.getConfiguration()?.device
  }))
  await p.waitForTimeout(800)
- if(process.env.CAPTURE){
-  await p.keyboard.press('h')
-  await p.screenshot({path:'public/preview.jpg',quality:90})
-  await p.keyboard.press('h')
+ const names=['云端苏醒','垂直都市','玻璃里的城市','霓虹峡谷','云鲸越城']
+ assert.equal(await p.locator('#chapter').innerText(),names[0])
+ assert.equal(await p.evaluate(()=>stats.p),0)
+ console.log('Chrome',browser.version(),'WebGPU',await p.evaluate(()=>{
+  const info=document.querySelector('canvas').getContext('webgpu').getConfiguration().device.adapterInfo
+  return [info.vendor,info.architecture,info.isFallbackAdapter,stats.resolution]
+ }))
+ await p.evaluate(()=>{
+  window.run=[]
+  function record(){
+   run.push([stats.p,document.querySelector('#chapter').textContent,stats.frames.at(-1),stats.resolution[0]])
+   if(stats.p<1)requestAnimationFrame(record)
+  }
+  record()
+ })
+ const height=await p.evaluate(()=>document.documentElement.scrollHeight-innerHeight)
+ for(let i=0;i<100;i++){
+  await p.mouse.wheel(0,Math.ceil(height/100))
+  await p.waitForTimeout(85)
  }
+ await p.waitForFunction(()=>stats.p===1 && run.at(-1)[0]===1)
+ const trace=await p.evaluate(()=>run)
+ assert.deepEqual([...new Set(trace.map(r=>r[1]))],names)
+ assert.equal(await p.locator('#percent').innerText(),'100')
+ for(const name of [...names,'全程']){
+  const frames=trace.filter(r=>r[1]===name||name==='全程').map(r=>r[2]).sort((a,b)=>a-b)
+  const pct=q=>+frames[Math.floor(q*frames.length)].toFixed(1)
+  console.log(name,frames.length,'帧',+(1000*frames.length/frames.reduce((a,b)=>a+b)).toFixed(1),'fps',pct(.5),pct(.95),'ms P50/P95')
+ }
+ console.log('最长帧 [进度, 场景, ms, 宽度]',trace.slice().sort((a,b)=>b[2]-a[2]).slice(0,6))
+ console.log('渲染宽度',[...new Set(trace.map(r=>r[3]))])
+ await p.locator('#go').click()
+ await p.waitForFunction(()=>Math.abs(stats.p-.761)<.0002)
+ await p.locator('#play').click()
+ await p.waitForFunction(()=>stats.p>.79)
+ await p.mouse.wheel(0,-180)
+ await p.waitForFunction(()=>!document.querySelector('#play').classList.contains('playing'))
+ await p.keyboard.press('Home')
+ await p.waitForFunction(()=>stats.p===0)
  await p.mouse.wheel(0,1290)
  await p.waitForFunction(()=>window.stats.p>.11)
  await p.mouse.wheel(0,-1290)
