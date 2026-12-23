@@ -10,7 +10,7 @@ async function visit(viewport,disabled=false){
  page.on('pageerror',e=>failed.push(String(e)))
  page.on('console',m=>{if(['error','warning'].includes(m.type())&&!disabled)failed.push(m.text().slice(0,250))})
  page.on('response',r=>{if(r.status()>=400)failed.push(r.url())})
- await page.goto(url,{waitUntil:'load'})
+ await page.goto(url+"#start",{waitUntil:'load'})
  await page.waitForSelector(disabled?'body.failed':'body.ready')
  return page
 }
@@ -31,7 +31,7 @@ try {
  await p.waitForFunction(()=>window.stats.p>.11)
  await p.mouse.wheel(0,-1290)
  await p.waitForFunction(()=>window.stats.p===0)
- for(const [i,stop] of [0,.293,.456,.67,1].entries()){
+ for(const [i,stop] of [0,.293,.456,.67,.761].entries()){
   if(i)await p.locator('nav button').nth(i).click()
   await p.waitForFunction(q=>Math.abs(window.stats.p-q)<.0001,stop)
   assert.equal(await p.locator('nav [aria-current=true]').count(),1)
@@ -46,7 +46,7 @@ try {
   })
   console.log('场景',i+1,perf)
  }
- await p.locator('#go').click()
+ await p.locator('nav button').first().click()
  await p.waitForFunction(()=>window.stats.p===0)
  await p.locator('#hide').click()
  assert.equal(await p.locator('nav').isVisible(),false)
@@ -61,7 +61,7 @@ try {
  await send('touchEnd')
  await mobile.waitForFunction(()=>window.stats.p>.05)
  await mobile.locator('nav button').last().tap()
- await mobile.waitForFunction(()=>window.stats.p===1)
+ await mobile.waitForFunction(()=>Math.abs(window.stats.p-.761)<.0002)
  await mobile.setViewportSize({width:844,height:390})
  await mobile.waitForFunction(()=>window.stats.resolution[0]>window.stats.resolution[1])
  await mobile.close()

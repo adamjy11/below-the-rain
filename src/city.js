@@ -314,7 +314,7 @@ export async function city(scene,small){
  drops.frustumCulled=false;scene.add(drops)
  return (t,p)=>{
   clock.value=t;red.color.set(0xff210c).multiplyScalar(3+7*Math.pow(.5+.5*Math.sin(t*3),6))
-  wetSurfaces[0].visible=p>.56;wetSurfaces[1].visible=p>.17&&p<.60
+  wetSurfaces[0].visible=p>.56&&p<.832;wetSurfaces[1].visible=p>.17&&p<.60
   tick.forEach(f=>f(t))
  }
 }

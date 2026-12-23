@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+const str=path=>readFileSync('dist/'+path,'utf8')
+const data=(name,type)=>'data:'+type+';base64,'+readFileSync('dist/'+name).toString('base64')
+let html=str('index.html')
+const script=html.match(/<script type="module" crossorigin src="\.\/(.*?)"><\/script>/)
+const style=html.match(/<link rel="stylesheet" crossorigin href="\.\/(.*?)">/)
+let js=str(script[1]).replaceAll('./modules.glb',data('modules.glb','model/gltf-binary')).replace(/<\/script/gi,'<\\/script')
+let css=str(style[1]).replaceAll('../preview.jpg',data('preview.jpg','image/jpeg'))
+html=html.replace(script[0],'').replace(style[0],()=>'<style>'+css+'</style>')
+ .replaceAll('./rain.svg',data('rain.svg','image/svg+xml'))
+ .replace('</body>',()=>'<script type="module">'+js+'</script></body>')
+if(!html.includes('data:model/gltf-binary')||!html.includes('data:image/jpeg'))throw Error('Missing embedded asset')
+writeFileSync('dist/云鲸越城.html',html)

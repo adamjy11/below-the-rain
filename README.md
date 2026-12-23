@@ -1,4 +1,12 @@
-# 雨线之下 · Below the Rain
+# 云鲸越城 · 试映版
+
+此分支只做本地预览。打开 `dist/云鲸越城.html`，默认从 76% 开始，点击播放第五幕或用滚轮控制。播放时滚动可接管。点击右侧首个圆点回到第一幕，末尾可重看云鲸。URL 加 `#start` 可以从第一幕开始。
+
+- 运行 `npm run preview:whale` 可重新打包离线单文件，运行 `node scripts/verify-whale.mjs` 可用本机 Chrome 离线验证。
+- `src/leviathan.js` 以截面生成鲸体、胸鳍、背鳍和双叶尾鳍，顶点着色器沿脊柱传递起伏。表面光点用程序着色器生成，尾部和空中喷雾使用实例粒子。
+- 切勿从预览分支发布。下方链接指向保留天台结尾的原版。
+
+## 雨线之下 · Below the Rain
 
 [进入港湾区](https://adamjy11.github.io/below-the-rain/)
 
@@ -6,11 +14,11 @@
 
 ![港湾区首帧](public/preview.jpg)
 
-## 控制
+### 控制
 
 上下滚动或单指滑动控制进度。点击右侧五个圆点定位章节。按 H 隐藏或显示界面，按 F 切换全屏。减少动态效果模式会停下雨丝、车流和微视差。浏览器需要在 HTTPS 或 localhost 下使用 WebGPU，无可用适配器时显示静态首帧。
 
-## 运行和维护
+### 运行和维护
 
 使用 Node.js 22.12+ 与 npm。运行 `npm ci` 和 `npm run dev`。生产构建用 `npm run build`，生成目录为 `dist/`。提交后运行 `npm run publish:pages`，将源码推送到 main，静态构建发布到 gh-pages 分支。备用 Actions 模板在 `scripts/deploy.yml`，启用时需要 workflow 权限并切换 Pages 来源。
 

@@ -41,3 +41,12 @@ small{display:block;margin-top:9px;letter-spacing:2px;color:#c3d3db;font-size:10
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 @media(hover:none){.hide #hide{opacity:.38}}
+
+#play{display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:1.7px;font-size:12px;margin-right:11px}
+#play svg{width:16px;color:var(--blue)}
+#play.playing svg{display:none}
+#play.playing:before{content:"Ⅱ";font-size:14px;color:var(--blue)}
+.hide #play{display:none}
+.failed main{display:none}
+@media(max-width:550px){.brand{letter-spacing:1px;font-size:9px;gap:6px}.brand img{width:20px}#play{font-size:10px;margin-right:0;letter-spacing:1px;gap:2px}.tools button{min-width:34px}.tools svg{width:18px}}
+@media(max-width:360px){.brand i,.brand{font-size:0}.brand i{display:none}}

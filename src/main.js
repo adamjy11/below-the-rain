@@ -2,6 +2,7 @@ import * as T from 'three/webgpu'
 import {ClusteredLighting} from 'three/addons/lighting/ClusteredLighting.js'
 import {pass} from 'three/tsl'
 import {bloom} from 'three/addons/tsl/display/BloomNode.js'
+import {leviathan} from './leviathan.js'
 import {city} from './city.js'
 import {position} from './path.js'
 const canvas=document.querySelector('canvas')
@@ -11,11 +12,12 @@ async function start(){
  const renderer=new T.WebGPURenderer({canvas,antialias:false})
  renderer.lighting=new ClusteredLighting(384)
  await renderer.init()
+ renderer.backend.device?.addEventListener('uncapturederror',e=>console.warn(e.error.message))
  if(!renderer.backend.isWebGPUBackend)throw Error('WebGPU 未启用')
  renderer.shadowMap.enabled=!small
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.83
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.13,4200)
- const update=await city(scene,small)
+ const update=await city(scene,small),whale=leviathan(scene,small)
  const pipeline=new T.RenderPipeline(renderer),base=pass(scene,camera),color=base.getTextureNode('output')
  pipeline.outputNode=color.add(bloom(color,.43,.34,.78))
  let scale=1,slow=0,fast=0
@@ -24,7 +26,7 @@ async function start(){
   renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight
  }
  window.addEventListener('resize',resize);resize()
- let p=0,x=0,y=0,u=0,v=0,last=performance.now(),t=0
+ let p=scrollY/(document.documentElement.scrollHeight-innerHeight),x=0,y=0,u=0,v=0,last=performance.now(),t=0
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){x=(e.clientX/innerWidth-.5)*2.8;y=(.5-e.clientY/innerHeight)*1.9}})
  document.addEventListener('pointerleave',()=>{x=y=0})
@@ -36,7 +38,7 @@ async function start(){
   if(Math.abs(target-p)<.00005)p=target
   u=T.MathUtils.damp(u,reduced.matches?0:x,5,dt);v=T.MathUtils.damp(v,reduced.matches?0:y,5,dt)
   if(!reduced.matches)t+=dt
-  position(camera,p,u,v);update(t,p)
+  position(camera,p,u,v);update(t,p);whale(t,p)
   pipeline.render()
   if(frames.length>=120)frames.shift()
   frames.push(ms)

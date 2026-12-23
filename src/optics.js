@@ -1,6 +1,6 @@
 import * as T from 'three/webgpu'
 import {wgslFn,uniform,positionWorld as P,normalWorld as N,cameraPosition as C,uv,vec3,reflector,fog,mix} from 'three/tsl'
-export const clock=uniform(0)
+export const clock=uniform(0),sweep=uniform(0),whaleCenter=uniform(new T.Vector3())
 const hash=wgslFn(`fn cityHash(a:vec2f)->f32 {
  let q=fract(vec3f(a.xyx)*vec3f(.1031,.103,.0973));
  let p=q+dot(q,q.yzx+33.33);
@@ -27,6 +27,18 @@ const sky=wgslFn(`fn night(d:vec3f,t:f32)->vec3f{
 export function atmosphere(scene){
  const m=new T.MeshBasicNodeMaterial({side:T.BackSide,depthWrite:false,fog:false})
  m.colorNode=sky(P.sub(C).normalize(),clock)
+ const radiance=wgslFn(`fn wakeSky(d:vec3f,source:vec3f,t:f32,light:f32)->vec3f{
+ let dir=normalize(source);
+ let v=d-dir;
+ let w=vec2f(v.x*.71,v.y+v.x*.12);
+ let u=d.xy*vec2f(3.,6.)+d.z*3.+vec2f(t*.016,t*.011);
+ let nebula=cloudField(u);
+ let radius=length(w)+.26*(nebula-.5);
+ let aura=exp(-radius*4.7);
+ let hue=mix(vec3f(.014,.15,.44),vec3f(.22,.023,.51),smoothstep(.04,.52,w.x+.41*nebula));
+ return hue*light*aura*(.12+1.55*nebula*nebula);
+ }`,[cloud])(P.sub(C).normalize(),whaleCenter.sub(C),clock,sweep)
+ m.colorNode=m.colorNode.add(radiance)
  const dome=new T.Mesh(new T.SphereGeometry(2800,40,24),m)
  dome.renderOrder=100;scene.add(dome)
  const air=wgslFn(`fn haze(p:vec3f,c:vec3f)->vec4f{
@@ -43,7 +55,7 @@ export function atmosphere(scene){
 }
 export function facade(){
  const m=new T.MeshBasicNodeMaterial()
- m.colorNode=wgslFn(`fn facadeColor(p:vec3f,n:vec3f,c:vec3f)->vec3f{
+ m.colorNode=wgslFn(`fn facadeColor(p:vec3f,n:vec3f,c:vec3f,origin:vec3f,amount:f32,t:f32)->vec3f{
  let plane=abs(n.z)>.5;let w=select(p.z,p.x,plane);
  let seed=round(select(p.x,p.z,plane)*4.);
  let style=cityHash(vec2f(seed,.73));
@@ -68,8 +80,13 @@ export function facade(){
  let line=step(.935,fract(u.y*4.));
  let depth=step(.97,fract(u.x*3.))*.4+step(.77,room)*line*.6;
  let lit=(panel*.42+mask*(glass*.55+lamp*energy*(.2+.88*glow)*(1.-depth)))*(1.-rib*.71);
- return mix(lit,vec3f(.015,.033,.048)*(.4+style),abs(n.y));
- }`,[hash])(P,N,C)
+ let beam=p-origin;
+ let strength=amount*exp(-dot(beam*vec3f(.003,.003,.0036),beam*vec3f(.003,.003,.0036)));
+ let ripples=pow(.5+.5*sin(p.y*.12+p.z*.049+p.x*.054+t*.81+sin(p.x*.12-p.z*.15+t*.7)*1.5),3.);
+ let scan=vec3f(.012,.34,1.)*(.07+.49*ripples)*strength;
+ let facing=dot(n,normalize(-beam))*.5+.52;
+ return mix(lit,vec3f(.015,.033,.048)*(.4+style),abs(n.y))*(1.-.38*amount)+scan*(.34+mask*cell)*facing;
+ }`,[hash])(P,N,C,whaleCenter,sweep,clock)
  return m
 }
 export function vaporMat(){
@@ -78,7 +95,7 @@ export function vaporMat(){
  let a=cloudField(q*vec2f(5.,3.)+vec2f(t*.025,p.z*.031));
  return smoothstep(.28,.8,a)*pow(max(0.,1.-length(q*2.-1.)),1.6);
  }`,[cloud])(uv(),P,clock)
- m.colorNode=vec3(.045,.148,.22);m.opacityNode=f.mul(.39);return m
+ m.colorNode=vec3(.045,.148,.22).add(vec3(.08,.11,.39).mul(sweep));m.opacityNode=f.mul(.39);return m
 }
 export function reflective(wall,small){
  const m=new T.MeshStandardNodeMaterial({roughness:.34,metalness:.22})
