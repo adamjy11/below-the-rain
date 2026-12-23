@@ -16,7 +16,11 @@ async function visit(viewport,disabled=false){
 }
 try {
  const p=await visit({width:1920,height:1080})
- assert.equal(await p.evaluate(()=>window.stats.backend),'WebGPUBackend')
+ // Bundling minifies class names. Check the live presentation context instead.
+ assert(await p.evaluate(()=>{
+  const ctx=document.querySelector('canvas').getContext('webgpu')
+  return ctx instanceof GPUCanvasContext && !!ctx.getConfiguration()?.device
+ }))
  await p.waitForTimeout(800)
  if(process.env.CAPTURE){
   await p.keyboard.press('h')
